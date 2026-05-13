@@ -22,51 +22,37 @@ export function AchievementBadge({
   return (
     <motion.div
       whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      className={`flex flex-col items-center p-3 rounded-2xl cursor-pointer transition-all ${
+      className={`flex flex-col items-center p-3 rounded-2xl border ${
         unlocked 
-          ? "bg-gradient-to-b from-accent/20 to-accent/5 border-2 border-accent/30" 
-          : "bg-muted/50 border-2 border-transparent opacity-60"
+          ? "bg-gradient-to-br from-accent/20 to-accent/5 border-accent/30" 
+          : "bg-muted/50 border-border grayscale"
       }`}
     >
-      <motion.div
-        animate={unlocked ? { 
-          rotate: [0, -10, 10, 0],
-          scale: [1, 1.1, 1]
-        } : {}}
-        transition={{ repeat: unlocked ? Infinity : 0, duration: 3, repeatDelay: 2 }}
-        className={`text-4xl mb-2 ${unlocked ? "" : "grayscale"}`}
-      >
+      <div className={`text-3xl mb-1 ${!unlocked && "opacity-50"}`}>
         {icon}
-      </motion.div>
-      
-      <span className={`text-xs font-bold text-center ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
+      </div>
+      <p className={`text-xs font-bold text-center ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>
         {name}
-      </span>
+      </p>
       
       {!unlocked && progress !== undefined && maxProgress !== undefined && (
         <div className="w-full mt-2">
-          <div className="h-1.5 bg-border rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${(progress / maxProgress) * 100}%` }}
-              className="h-full bg-muted-foreground rounded-full"
+          <div className="h-1 bg-muted rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-primary/50 rounded-full"
+              style={{ width: `${Math.min((progress / maxProgress) * 100, 100)}%` }}
             />
           </div>
-          <p className="text-[10px] text-muted-foreground text-center mt-1">
+          <p className="text-[10px] text-muted-foreground text-center mt-0.5">
             {progress}/{maxProgress}
           </p>
         </div>
       )}
       
       {unlocked && (
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          className="mt-1"
-        >
-          <span className="text-[10px] text-accent font-medium">Unlocked!</span>
-        </motion.div>
+        <p className="text-[10px] text-accent-foreground mt-1">
+          Unlocked!
+        </p>
       )}
     </motion.div>
   )

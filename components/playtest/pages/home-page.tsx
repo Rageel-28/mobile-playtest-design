@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Bell, Coins, Trophy, Gamepad2, TrendingUp } from "lucide-react"
 import { Mascot } from "../mascot"
@@ -24,114 +25,100 @@ interface HomePageProps {
 }
 
 export function HomePage({ userData, onMissionTap }: HomePageProps) {
-  const greeting = () => {
+  const [greetingText, setGreetingText] = useState("Halo")
+
+  useEffect(() => {
     const hour = new Date().getHours()
-    if (hour < 12) return "Selamat Pagi"
-    if (hour < 15) return "Selamat Siang"
-    if (hour < 18) return "Selamat Sore"
-    return "Selamat Malam"
-  }
+    if (hour < 12) setGreetingText("Selamat Pagi")
+    else if (hour < 15) setGreetingText("Selamat Siang")
+    else if (hour < 18) setGreetingText("Selamat Sore")
+    else setGreetingText("Selamat Malam")
+  }, [])
 
   return (
-    <div className="h-full overflow-y-auto pb-24 relative">
+    <div className="relative h-full">
       <BackgroundDecor variant="home" />
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="sticky top-0 z-40 bg-background/70 backdrop-blur-xl px-4 pt-10 pb-4 bg-gradient-header"
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-muted-foreground text-sm">{greeting()},</p>
-            <h1 className="text-2xl font-black text-foreground">{userData.name} 👋</h1>
+      
+      <div className="relative h-full overflow-y-auto scrollbar-hide pb-24 pt-10">
+        {/* Header */}
+        <div className="px-5 mb-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">{greetingText},</p>
+              <h1 className="text-xl font-bold text-foreground">{userData.name} 👋</h1>
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <StreakBadge streak={userData.streak} />
+              <button className="relative w-10 h-10 rounded-xl bg-card border border-border flex items-center justify-center shadow-sm">
+                <Bell className="w-5 h-5 text-foreground" />
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full flex items-center justify-center">
+                  3
+                </span>
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <StreakBadge streak={userData.streak} />
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="relative p-2 rounded-xl bg-card border border-border"
-            >
-              <Bell className="w-5 h-5 text-foreground" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive rounded-full text-[10px] text-white font-bold flex items-center justify-center">
-                3
-              </span>
-            </motion.button>
+          
+          {/* Level Progress */}
+          <div className="mt-3 bg-card/80 backdrop-blur-sm rounded-2xl p-3 border border-border">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-bold text-foreground">Level {userData.level}</span>
+              <span className="text-xs text-muted-foreground">{userData.xp}/{userData.nextLevelXp} XP</span>
+            </div>
+            <div className="h-2 bg-muted rounded-full overflow-hidden">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${(userData.xp / userData.nextLevelXp) * 100}%` }}
+                transition={{ duration: 1 }}
+                className="h-full bg-gradient-to-r from-primary to-primary/80 rounded-full"
+              />
+            </div>
           </div>
         </div>
         
-        {/* Level Progress */}
-        <motion.div
-          initial={{ opacity: 0, scaleX: 0 }}
-          animate={{ opacity: 1, scaleX: 1 }}
-          transition={{ delay: 0.2 }}
-          className="mt-4"
-        >
-          <div className="flex items-center justify-between text-sm mb-1">
-            <span className="font-bold text-primary">Level {userData.level}</span>
-            <span className="text-muted-foreground">{userData.xp}/{userData.nextLevelXp} XP</span>
-          </div>
-          <div className="h-2 bg-secondary rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${(userData.xp / userData.nextLevelXp) * 100}%` }}
-              transition={{ duration: 1, delay: 0.3 }}
-              className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full"
-            />
-          </div>
-        </motion.div>
-      </motion.div>
-      
-      <div className="px-4 space-y-5">
         {/* Mascot Greeting */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="flex justify-center"
-        >
-          <Mascot 
-            mood="happy" 
-            size="md" 
-            message="Ayo raih target harianmu!" 
-          />
-        </motion.div>
+        <div className="flex justify-center mb-4">
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", delay: 0.2 }}
+          >
+            <Mascot mood="happy" size="sm" message="Yuk testing hari ini!" />
+          </motion.div>
+        </div>
         
         {/* Daily Goal */}
-        <DailyGoal 
-          current={45}
-          target={60}
-          xpEarned={225}
-        />
+        <div className="px-5 mb-4">
+          <DailyGoal current={45} target={60} xpEarned={150} />
+        </div>
         
         {/* Quick Stats */}
-        <div className="grid grid-cols-2 gap-3">
-          <StatsCard 
-            icon={<Coins className="w-5 h-5" />}
+        <div className="px-5 mb-4 grid grid-cols-2 gap-3">
+          <StatsCard
+            icon={<Coins className="w-4 h-4" />}
             label="Saldo"
             value={`Rp ${userData.balance.toLocaleString('id-ID')}`}
             color="accent"
             delay={0.1}
           />
-          <StatsCard 
-            icon={<Trophy className="w-5 h-5" />}
+          <StatsCard
+            icon={<Trophy className="w-4 h-4" />}
             label="Misi Selesai"
             value={userData.missionsCompleted}
             subtext="Total selesai"
             color="success"
             delay={0.2}
           />
-          <StatsCard 
-            icon={<Gamepad2 className="w-5 h-5" />}
+          <StatsCard
+            icon={<Gamepad2 className="w-4 h-4" />}
             label="Misi Aktif"
             value={userData.missionsActive}
             subtext="Sedang ditest"
             color="primary"
             delay={0.3}
           />
-          <StatsCard 
-            icon={<TrendingUp className="w-5 h-5" />}
+          <StatsCard
+            icon={<TrendingUp className="w-4 h-4" />}
             label="Ranking"
             value="#42"
             subtext="Minggu ini"
@@ -141,51 +128,57 @@ export function HomePage({ userData, onMissionTap }: HomePageProps) {
         </div>
         
         {/* Active Missions */}
-        <div>
+        <div className="px-5">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-bold text-foreground">Misi Aktif</h2>
-            <motion.button
-              whileHover={{ x: 5 }}
-              className="text-primary text-sm font-semibold"
-            >
+            <button className="text-sm text-primary font-semibold">
               Lihat Semua →
-            </motion.button>
+            </button>
           </div>
           
           <div className="space-y-3">
-            <MissionCard
-              id={1}
-              appName="Super Puzzle Quest"
-              appIcon="🧩"
-              developer="GameDev Studio"
-              progress={90}
-              maxProgress={180}
-              dayProgress={5}
-              maxDays={14}
-              reward={10000}
-              status="active"
-              previewImage="/images/apps/puzzle-game.jpg"
-              rating={4.8}
-              downloads="50K+"
-              onTap={() => onMissionTap?.(1)}
-            />
-            
-            <MissionCard
-              id={2}
-              appName="Finance Tracker Pro"
-              appIcon="💰"
-              developer="FinTech Labs"
-              progress={180}
-              maxProgress={180}
-              dayProgress={14}
-              maxDays={14}
-              reward={10000}
-              status="completed"
-              previewImage="/images/apps/finance-tracker.jpg"
-              rating={4.5}
-              downloads="100K+"
-              onTap={() => onMissionTap?.(2)}
-            />
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <MissionCard
+                id={1}
+                appName="Super Puzzle Quest"
+                appIcon="🧩"
+                developer="GameDev Studio"
+                progress={90}
+                maxProgress={180}
+                dayProgress={5}
+                maxDays={14}
+                reward={10000}
+                status="active"
+                rating={4.8}
+                downloads="50K+"
+                onTap={() => onMissionTap?.(1)}
+              />
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <MissionCard
+                id={2}
+                appName="Finance Tracker Pro"
+                appIcon="💰"
+                developer="FinTech Labs"
+                progress={180}
+                maxProgress={180}
+                dayProgress={14}
+                maxDays={14}
+                reward={10000}
+                status="completed"
+                rating={4.5}
+                downloads="100K+"
+                onTap={() => onMissionTap?.(2)}
+              />
+            </motion.div>
           </div>
         </div>
       </div>

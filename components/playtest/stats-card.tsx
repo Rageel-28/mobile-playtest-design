@@ -36,43 +36,26 @@ export function StatsCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
+      initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay, type: "spring", bounce: 0.4 }}
-      whileHover={{ scale: 1.05, y: -2 }}
-      whileTap={{ scale: 0.95 }}
-      className={`bg-gradient-to-br ${colorClasses[color]} rounded-2xl p-4 border-2 cursor-pointer`}
+      transition={{ delay, duration: 0.3 }}
+      className={`bg-gradient-to-br ${colorClasses[color]} border rounded-2xl p-3`}
     >
-      <div className="flex items-start justify-between">
-        <motion.div
-          initial={{ rotate: -20 }}
-          animate={{ rotate: 0 }}
-          transition={{ delay: delay + 0.2, type: "spring" }}
-          className={`w-10 h-10 rounded-xl ${iconColorClasses[color]} flex items-center justify-center`}
-        >
+      <div className="flex items-start gap-2">
+        <div className={`w-8 h-8 rounded-xl ${iconColorClasses[color]} flex items-center justify-center`}>
           {icon}
-        </motion.div>
+        </div>
+        
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] text-muted-foreground font-medium truncate">{label}</p>
+          <p className="text-sm font-bold text-foreground truncate">
+            {value}
+          </p>
+          {subtext && (
+            <p className="text-[10px] text-muted-foreground truncate">{subtext}</p>
+          )}
+        </div>
       </div>
-      
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: delay + 0.1 }}
-        className="mt-3"
-      >
-        <p className="text-muted-foreground text-xs font-medium">{label}</p>
-        <motion.p
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: delay + 0.2, type: "spring", bounce: 0.5 }}
-          className="text-foreground text-xl font-black"
-        >
-          {value}
-        </motion.p>
-        {subtext && (
-          <p className="text-muted-foreground text-xs mt-0.5">{subtext}</p>
-        )}
-      </motion.div>
     </motion.div>
   )
 }

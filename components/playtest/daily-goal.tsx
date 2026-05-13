@@ -14,74 +14,57 @@ export function DailyGoal({ current, target, xpEarned }: DailyGoalProps) {
   const isComplete = current >= target
   
   return (
-    <motion.div
+    <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-gradient-to-r from-primary via-primary to-primary/80 rounded-3xl p-4 text-primary-foreground shadow-xl shadow-primary/30 relative overflow-hidden"
+      className="bg-gradient-to-br from-primary to-primary/80 rounded-3xl p-4 text-primary-foreground shadow-xl shadow-primary/30 relative overflow-hidden"
     >
       {/* Background decoration */}
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-        className="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full"
-      />
-      <motion.div
-        animate={{ rotate: -360 }}
-        transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-        className="absolute -left-4 -bottom-4 w-24 h-24 bg-white/10 rounded-full"
-      />
+      <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
+      <div className="absolute bottom-0 left-0 w-20 h-20 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
       
-      <div className="relative z-10">
+      <div className="relative">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <motion.div
-              animate={isComplete ? { rotate: [0, 360] } : { scale: [1, 1.1, 1] }}
-              transition={{ duration: isComplete ? 1 : 2, repeat: Infinity }}
-            >
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
               <Target className="w-5 h-5" />
-            </motion.div>
-            <span className="font-bold">Target Harian</span>
+            </div>
+            <span className="font-bold text-base">Target Harian</span>
           </div>
           
-          <div className="flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full">
+          <div className="flex items-center gap-1 bg-white/20 px-2.5 py-1 rounded-full">
             <Zap className="w-4 h-4 text-accent" />
             <span className="font-bold text-sm">{xpEarned} XP</span>
           </div>
         </div>
         
-        <div className="flex items-end gap-2 mb-2">
-          <motion.span
-            key={current}
-            initial={{ scale: 1.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="text-4xl font-black"
-          >
+        <div className="flex items-baseline gap-1 mb-2">
+          <span className="text-4xl font-black">
             {current}
-          </motion.span>
-          <span className="text-lg font-medium opacity-80 mb-1">/ {target} menit</span>
+          </span>
+          <span className="text-lg opacity-80">/ {target} menit</span>
         </div>
         
         {/* Progress Bar */}
-        <div className="h-4 bg-white/20 rounded-full overflow-hidden">
+        <div className="h-3 bg-white/20 rounded-full overflow-hidden mb-2">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 1, ease: "easeOut" }}
-            className={`h-full rounded-full ${isComplete ? "bg-success" : "bg-white"} relative`}
-          >
-            {!isComplete && (
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent"
-                animate={{ x: ["-100%", "200%"] }}
-                transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
-              />
-            )}
-          </motion.div>
+            className={`h-full rounded-full ${isComplete ? "bg-accent" : "bg-white"}`}
+          />
+          {!isComplete && (
+            <motion.div
+              className="h-full w-2 bg-white/50 rounded-full absolute top-0"
+              animate={{ left: ["0%", "100%"] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            />
+          )}
         </div>
         
-        <p className="text-xs mt-2 opacity-80">
+        <p className="text-sm opacity-90">
           {isComplete 
-            ? "🎉 Target harian tercapai! Lanjutkan untuk bonus XP!" 
+            ? "Target harian tercapai! Lanjutkan untuk bonus XP!" 
             : `Tinggal ${target - current} menit lagi untuk mencapai target!`
           }
         </p>

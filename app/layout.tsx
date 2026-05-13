@@ -50,8 +50,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="id" className="bg-background">
-      <body className={`${nunito.variable} ${geistMono.variable} font-sans antialiased`}>
+    <html lang="id" className={`${nunito.variable} ${geistMono.variable} bg-background`}>
+      <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

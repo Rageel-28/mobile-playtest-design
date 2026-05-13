@@ -18,22 +18,20 @@ const tabs = [
 
 export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   return (
-    <motion.div
-      initial={{ y: 100 }}
-      animate={{ y: 0 }}
-      className="absolute bottom-0 left-0 right-0 bg-card/95 backdrop-blur-lg border-t border-border px-2 py-2 pb-6"
-    >
-      <div className="flex justify-around items-center">
-        {tabs.map((tab, index) => {
+    <div className="absolute bottom-0 left-0 right-0 bg-card/95 backdrop-blur-xl border-t border-border pb-6 pt-2 px-2 z-40">
+      <motion.div 
+        className="flex justify-around items-center"
+        initial={{ y: 100 }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", damping: 20 }}
+      >
+        {tabs.map((tab) => {
           const isActive = activeTab === tab.id
           const Icon = tab.icon
           
           return (
-            <motion.button
+            <button
               key={tab.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
               onClick={() => onTabChange(tab.id)}
               className={`flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl transition-all ${
                 isActive 
@@ -41,29 +39,23 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <motion.div
-                animate={isActive ? { 
-                  scale: [1, 1.2, 1],
-                } : { scale: 1 }}
-                transition={{ duration: 0.3 }}
-                className="relative"
-              >
-                <Icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 2} />
+              <div className="relative">
+                <Icon className={`w-6 h-6 ${isActive ? "stroke-[2.5]" : ""}`} />
                 {isActive && (
                   <motion.div
-                    layoutId="navIndicator"
-                    className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
-                    transition={{ type: "spring", bounce: 0.3 }}
+                    layoutId="activeTab"
+                    className="absolute -inset-2 bg-primary/10 rounded-xl -z-10"
+                    transition={{ type: "spring", damping: 25, stiffness: 300 }}
                   />
                 )}
-              </motion.div>
-              <span className={`text-[10px] font-medium ${isActive ? "font-bold" : ""}`}>
+              </div>
+              <span className={`text-[10px] font-semibold ${isActive ? "text-primary" : ""}`}>
                 {tab.label}
               </span>
-            </motion.button>
+            </button>
           )
         })}
-      </div>
-    </motion.div>
+      </motion.div>
+    </div>
   )
 }

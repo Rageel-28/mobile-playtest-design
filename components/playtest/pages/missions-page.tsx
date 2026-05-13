@@ -104,88 +104,86 @@ export function MissionsPage() {
   })
 
   return (
-    <div className="h-full overflow-y-auto pb-24 relative">
-      <BackgroundDecor variant="home" />
+    <div className="relative h-full">
+      <BackgroundDecor />
       
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="sticky top-0 z-40 bg-background/70 backdrop-blur-xl px-4 pt-10 pb-4 bg-gradient-header"
-      >
-        <h1 className="text-2xl font-black text-foreground mb-4">Misi Saya 🎯</h1>
+      <div className="relative h-full overflow-y-auto scrollbar-hide pb-24 pt-10">
+        {/* Header */}
+        <div className="px-5 mb-4">
+          <h1 className="text-2xl font-bold text-foreground">Misi Saya 🎯</h1>
+        </div>
         
         {/* Search Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="relative mb-4"
-        >
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Cari misi..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-12 pl-12 pr-4 rounded-2xl bg-card border-2 border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
-          />
-        </motion.div>
+        <div className="px-5 mb-4">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Cari misi..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full h-12 pl-12 pr-4 rounded-2xl bg-card border-2 border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
+            />
+          </div>
+        </div>
         
         {/* Filter Tabs */}
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {filterTabs.map((tab, index) => (
-            <motion.button
-              key={tab.id}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.1 + index * 0.05 }}
-              onClick={() => setActiveFilter(tab.id)}
-              className={`px-4 py-2 rounded-full font-semibold text-sm whitespace-nowrap transition-all ${
-                activeFilter === tab.id
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
-                  : "bg-card text-muted-foreground border border-border hover:bg-secondary"
-              }`}
-            >
-              {tab.label}
-              {tab.id !== "all" && (
-                <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-white/20 text-xs">
-                  {mockMissions.filter(m => m.status === tab.id).length}
-                </span>
-              )}
-            </motion.button>
-          ))}
-        </div>
-      </motion.div>
-      
-      {/* Mission List */}
-      <div className="px-4 space-y-3">
-        <AnimatePresence mode="popLayout">
-          {filteredMissions.length > 0 ? (
-            filteredMissions.map((mission, index) => (
-              <motion.div
-                key={mission.id}
+        <div className="px-5 mb-4">
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+            {filterTabs.map((tab, index) => (
+              <motion.button
+                key={tab.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ delay: index * 0.05 }}
+                transition={{ delay: index * 0.1 }}
+                onClick={() => setActiveFilter(tab.id)}
+                className={`px-4 py-2 rounded-full font-semibold text-sm whitespace-nowrap transition-all ${
+                  activeFilter === tab.id
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                    : "bg-card text-muted-foreground border border-border hover:bg-secondary"
+                }`}
               >
-                <MissionCard {...mission} />
+                {tab.label}
+                {tab.id !== "all" && (
+                  <span className="ml-1.5 text-xs opacity-80">
+                    {mockMissions.filter(m => m.status === tab.id).length}
+                  </span>
+                )}
+              </motion.button>
+            ))}
+          </div>
+        </div>
+        
+        {/* Mission List */}
+        <div className="px-5">
+          <AnimatePresence mode="popLayout">
+            {filteredMissions.length > 0 ? (
+              filteredMissions.map((mission, index) => (
+                <motion.div
+                  key={mission.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="mb-3"
+                >
+                  <MissionCard {...mission} />
+                </motion.div>
+              ))
+            ) : (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-center py-12"
+              >
+                <span className="text-4xl mb-4 block">🔍</span>
+                <p className="text-muted-foreground">
+                  Tidak ada misi ditemukan
+                </p>
               </motion.div>
-            ))
-          ) : (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-12"
-            >
-              <p className="text-6xl mb-4">🔍</p>
-              <p className="text-muted-foreground font-medium">
-                Tidak ada misi ditemukan
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   )

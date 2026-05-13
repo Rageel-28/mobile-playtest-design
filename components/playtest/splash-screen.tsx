@@ -2,59 +2,78 @@
 
 import { motion } from "framer-motion"
 import { Mascot } from "./mascot"
+import { BackgroundDecor } from "./background-decor"
+import { PlayTestLogo } from "./logo"
 
-interface SplashScreenProps {
-  onComplete?: () => void
-}
-
-export function SplashScreen({ onComplete }: SplashScreenProps) {
+export function SplashScreen() {
   return (
-    <motion.div
-      initial={{ opacity: 1 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onAnimationComplete={onComplete}
-      className="fixed inset-0 bg-gradient-to-b from-primary via-primary to-primary/90 flex flex-col items-center justify-center z-50"
-    >
-      <motion.div
-        initial={{ scale: 0, rotate: -180 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: "spring", bounce: 0.5, duration: 1 }}
-      >
-        <Mascot mood="excited" size="lg" />
-      </motion.div>
+    <div className="h-full relative overflow-hidden">
+      {/* Background */}
+      <BackgroundDecor variant="splash" />
       
-      <motion.h1
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-        className="text-4xl font-black text-primary-foreground mt-6"
-      >
-        PlayTest ID
-      </motion.h1>
-      
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.7 }}
-        className="text-primary-foreground/80 mt-2 text-sm"
-      >
-        Test Apps, Earn Rewards
-      </motion.p>
-      
-      <motion.div
-        initial={{ width: 0 }}
-        animate={{ width: 150 }}
-        transition={{ delay: 1, duration: 1.5 }}
-        className="h-1.5 bg-primary-foreground/30 rounded-full mt-8 overflow-hidden"
-      >
+      {/* Content */}
+      <div className="relative h-full flex flex-col items-center justify-center">
+        {/* Logo */}
         <motion.div
-          initial={{ x: "-100%" }}
-          animate={{ x: "200%" }}
-          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-          className="h-full w-1/3 bg-primary-foreground rounded-full"
-        />
-      </motion.div>
-    </motion.div>
+          initial={{ y: -50, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.2, type: "spring", damping: 12 }}
+          className="mb-8"
+        >
+          <PlayTestLogo size="xl" showText={true} />
+        </motion.div>
+
+        {/* Mascot with grand entrance */}
+        <motion.div
+          initial={{ scale: 0, rotate: -180, y: 100 }}
+          animate={{ scale: 1, rotate: 0, y: 0 }}
+          transition={{ 
+            type: "spring", 
+            damping: 10, 
+            stiffness: 100,
+            delay: 0.5 
+          }}
+        >
+          <Mascot mood="celebrating" size="lg" showPlatform />
+        </motion.div>
+
+        {/* Loading Text */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.2 }}
+          className="mt-8 flex flex-col items-center"
+        >
+          <div className="flex items-center gap-1.5">
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ repeat: Infinity, duration: 0.6, delay: 0 }}
+              className="w-2 h-2 bg-blue-400 rounded-full"
+            />
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }}
+              className="w-2 h-2 bg-blue-500 rounded-full"
+            />
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }}
+              className="w-2 h-2 bg-blue-600 rounded-full"
+            />
+          </div>
+          <p className="text-sm text-slate-500 mt-3 font-medium">Memuat...</p>
+        </motion.div>
+
+        {/* Version */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5 }}
+          className="absolute bottom-8 text-xs text-slate-400"
+        >
+          Version 1.0.0
+        </motion.p>
+      </div>
+    </div>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { MobileFrame } from "@/components/playtest/mobile-frame"
 import { BottomNav } from "@/components/playtest/bottom-nav"
@@ -10,7 +10,12 @@ import { ExplorePage } from "@/components/playtest/pages/explore-page"
 import { WalletPage } from "@/components/playtest/pages/wallet-page"
 import { ProfilePage } from "@/components/playtest/pages/profile-page"
 import { TestingDetailPage } from "@/components/playtest/pages/testing-detail-page"
+import { WelcomePage } from "@/components/playtest/pages/welcome-page"
+import { LoginPage } from "@/components/playtest/pages/login-page"
+import { SplashScreen } from "@/components/playtest/splash-screen"
 import { ConfettiEffect } from "@/components/playtest/confetti-effect"
+
+type AppScreen = "splash" | "welcome" | "login" | "main"
 
 // Mock user data
 const mockUserData = {
@@ -47,9 +52,67 @@ const mockMission = {
 }
 
 export default function PlayTestMobileApp() {
+  const [currentScreen, setCurrentScreen] = useState<AppScreen>("splash")
   const [activeTab, setActiveTab] = useState("home")
   const [showConfetti, setShowConfetti] = useState(false)
   const [showMissionDetail, setShowMissionDetail] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+
+  // Check if user has seen welcome screen before
+  useEffect(() => {
+    const hasSeenWelcome = localStorage.getItem("playtest_welcome_seen")
+    const isUserLoggedIn = localStorage.getItem("playtest_logged_in")
+    
+    if (isUserLoggedIn === "true") {
+      setIsLoggedIn(true)
+      // Show splash then go to main
+      setTimeout(() => {
+        setCurrentScreen("main")
+      }, 2500)
+    } else if (hasSeenWelcome === "true") {
+      // User has seen welcome but not logged in, show splash then login
+      setTimeout(() => {
+        setCurrentScreen("login")
+      }, 2500)
+    } else {
+      // New user, show splash then welcome
+      setTimeout(() => {
+        setCurrentScreen("welcome")
+      }, 2500)
+    }
+  }, [])
+
+  const handleWelcomeGetStarted = () => {
+    localStorage.setItem("playtest_welcome_seen", "true")
+    setCurrentScreen("login")
+  }
+
+  const handleWelcomeLogin = () => {
+    localStorage.setItem("playtest_welcome_seen", "true")
+    setCurrentScreen("login")
+  }
+
+  const handleLogin = (email: string, password: string) => {
+    // Simulate login
+    localStorage.setItem("playtest_logged_in", "true")
+    setIsLoggedIn(true)
+    setShowConfetti(true)
+    setTimeout(() => setShowConfetti(false), 3000)
+    setCurrentScreen("main")
+  }
+
+  const handleRegister = (data: { name: string; email: string; phone: string; password: string }) => {
+    // Simulate registration
+    localStorage.setItem("playtest_logged_in", "true")
+    setIsLoggedIn(true)
+    setShowConfetti(true)
+    setTimeout(() => setShowConfetti(false), 3000)
+    setCurrentScreen("main")
+  }
+
+  const handleBackFromLogin = () => {
+    setCurrentScreen("welcome")
+  }
 
   const handleMissionTap = (missionId: number) => {
     if (missionId === 1) {
@@ -61,6 +124,12 @@ export default function PlayTestMobileApp() {
     setShowMissionDetail(false)
     setShowConfetti(true)
     setTimeout(() => setShowConfetti(false), 3000)
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem("playtest_logged_in")
+    setIsLoggedIn(false)
+    setCurrentScreen("login")
   }
 
   const pageVariants = {
@@ -75,52 +144,97 @@ export default function PlayTestMobileApp() {
       
       <MobileFrame>
         <AnimatePresence mode="wait">
-          {showMissionDetail ? (
+          {/* Splash Screen */}
+          {currentScreen === "splash" && (
             <motion.div
-              key="detail"
-              initial={{ opacity: 0, x: 100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 100 }}
-              transition={{ duration: 0.3 }}
+              key="splash"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               className="h-full"
             >
-              <TestingDetailPage 
-                mission={mockMission}
-                onBack={handleBackFromDetail}
-              />
+              <SplashScreen />
             </motion.div>
-          ) : (
+          )}
+
+          {/* Welcome Screen */}
+          {currentScreen === "welcome" && (
             <motion.div
-              key={activeTab}
+              key="welcome"
               variants={pageVariants}
               initial="initial"
               animate="animate"
               exit="exit"
-              transition={{ duration: 0.2 }}
               className="h-full"
             >
-              {activeTab === "home" && (
-                <HomePage 
-                  userData={mockUserData} 
-                  onMissionTap={handleMissionTap}
-                />
-              )}
-              {activeTab === "missions" && <MissionsPage />}
-              {activeTab === "explore" && <ExplorePage />}
-              {activeTab === "wallet" && <WalletPage />}
-              {activeTab === "profile" && (
-                <ProfilePage userData={mockUserData} />
-              )}
+              <WelcomePage 
+                onGetStarted={handleWelcomeGetStarted}
+                onLogin={handleWelcomeLogin}
+              />
             </motion.div>
           )}
+
+          {/* Login Screen */}
+          {currentScreen === "login" && (
+            <motion.div
+              key="login"
+              variants={pageVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="h-full"
+            >
+              <LoginPage 
+                onLogin={handleLogin}
+                onRegister={handleRegister}
+                onBack={handleBackFromLogin}
+              />
+            </motion.div>
+          )}
+
+          {/* Main App */}
+          {currentScreen === "main" && (
+            <>
+              {showMissionDetail ? (
+                <motion.div
+                  key="detail"
+                  variants={pageVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="h-full"
+                >
+                  <TestingDetailPage 
+                    mission={mockMission} 
+                    onBack={handleBackFromDetail} 
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={activeTab}
+                  variants={pageVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="h-full"
+                >
+                  {activeTab === "home" && (
+                    <HomePage userData={mockUserData} onMissionTap={handleMissionTap} />
+                  )}
+                  {activeTab === "missions" && <MissionsPage />}
+                  {activeTab === "explore" && <ExplorePage />}
+                  {activeTab === "wallet" && <WalletPage />}
+                  {activeTab === "profile" && (
+                    <ProfilePage userData={mockUserData} onLogout={handleLogout} />
+                  )}
+                </motion.div>
+              )}
+              
+              {!showMissionDetail && (
+                <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+              )}
+            </>
+          )}
         </AnimatePresence>
-        
-        {!showMissionDetail && (
-          <BottomNav 
-            activeTab={activeTab} 
-            onTabChange={setActiveTab} 
-          />
-        )}
       </MobileFrame>
     </>
   )

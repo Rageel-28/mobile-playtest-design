@@ -10,7 +10,7 @@ interface ConfettiEffectProps {
 
 const confettiColors = [
   "#8B5CF6", // Purple
-  "#22C55E", // Green  
+  "#22C55E", // Green 
   "#F59E0B", // Gold
   "#EF4444", // Red
   "#3B82F6", // Blue
@@ -52,24 +52,24 @@ export function ConfettiEffect({ trigger, duration = 3000 }: ConfettiEffectProps
             <motion.div
               key={particle.id}
               initial={{ 
-                x: `${particle.x}vw`,
-                y: -20,
+                top: "-10%", 
+                left: `${particle.x}%`,
                 rotate: 0,
                 opacity: 1
               }}
               animate={{ 
-                y: "110vh",
+                top: "110%",
                 rotate: particle.rotation + 720,
-                opacity: [1, 1, 0]
+                opacity: 0
               }}
               exit={{ opacity: 0 }}
               transition={{ 
-                duration: 3,
+                duration: 2.5 + Math.random(),
                 delay: particle.delay,
-                ease: "linear"
+                ease: "easeIn"
               }}
+              className="absolute"
               style={{
-                position: "absolute",
                 width: particle.size,
                 height: particle.size,
                 backgroundColor: particle.color,

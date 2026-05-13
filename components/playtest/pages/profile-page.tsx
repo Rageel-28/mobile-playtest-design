@@ -21,6 +21,7 @@ interface ProfilePageProps {
     missionsCompleted: number
     joinDate: string
   }
+  onLogout?: () => void
 }
 
 const achievements = [
@@ -41,188 +42,151 @@ const menuItems = [
   { icon: Settings, label: "Pengaturan" },
 ]
 
-export function ProfilePage({ userData }: ProfilePageProps) {
+export function ProfilePage({ userData, onLogout }: ProfilePageProps) {
   const levelProgress = (userData.xp / userData.nextLevelXp) * 100
 
   return (
-    <div className="h-full overflow-y-auto pb-24 relative">
+    <div className="relative h-full">
       <BackgroundDecor variant="profile" />
       
-      {/* Header with Profile */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-b from-primary/20 to-background px-4 pt-10 pb-6"
-      >
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-black text-foreground">Profil Saya</h1>
-          <motion.button
-            whileHover={{ rotate: 90 }}
-            whileTap={{ scale: 0.9 }}
-            className="p-2 rounded-xl bg-card border border-border"
-          >
-            <Settings className="w-5 h-5 text-foreground" />
-          </motion.button>
+      <div className="relative h-full overflow-y-auto scrollbar-hide pb-24 pt-10">
+        {/* Header with Profile */}
+        <div className="px-5 mb-4">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold text-foreground">Profil Saya</h1>
+            <button className="w-10 h-10 rounded-xl bg-card border border-border flex items-center justify-center shadow-sm">
+              <Settings className="w-5 h-5 text-foreground" />
+            </button>
+          </div>
         </div>
         
         {/* Profile Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1 }}
-          className="bg-card rounded-3xl p-5 shadow-lg border-2 border-border"
-        >
-          <div className="flex items-center gap-4">
+        <div className="px-5 mb-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-card rounded-3xl p-5 border border-border shadow-lg"
+          >
             {/* Avatar with Mascot */}
-            <motion.div
-              whileHover={{ scale: 1.1 }}
-              className="relative"
-            >
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center overflow-hidden">
-                <Mascot mood="happy" size="sm" />
+            <div className="flex items-center gap-4 mb-4">
+              <div className="relative">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center overflow-hidden">
+                  <Mascot mood="happy" size="sm" />
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-accent rounded-full flex items-center justify-center text-accent-foreground text-xs font-black border-2 border-card">
+                  {userData.level}
+                </div>
               </div>
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.3, type: "spring" }}
-                className="absolute -bottom-1 -right-1 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-black text-sm border-2 border-card"
-              >
-                {userData.level}
-              </motion.div>
-            </motion.div>
+              
+              <div className="flex-1">
+                <h2 className="text-xl font-bold text-foreground">{userData.name}</h2>
+                <p className="text-sm text-muted-foreground">{userData.email}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Bergabung sejak {userData.joinDate}</p>
+              </div>
+            </div>
             
-            <div className="flex-1">
-              <h2 className="text-xl font-black text-foreground">{userData.name}</h2>
-              <p className="text-muted-foreground text-sm">{userData.email}</p>
-              <p className="text-xs text-muted-foreground mt-1">Bergabung sejak {userData.joinDate}</p>
-            </div>
-          </div>
-          
-          {/* Level Progress */}
-          <div className="mt-4">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm font-bold text-primary">Level {userData.level}</span>
-              <span className="text-sm text-muted-foreground">{userData.xp} / {userData.nextLevelXp} XP</span>
-            </div>
-            <div className="h-3 bg-secondary rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${levelProgress}%` }}
-                transition={{ duration: 1, delay: 0.5 }}
-                className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full"
-              />
-            </div>
-          </div>
-        </motion.div>
-        
-        {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-3 mt-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-card rounded-2xl p-3 text-center border border-border"
-          >
-            <div className="flex justify-center mb-1">
-              <motion.div
-                animate={{ rotate: [0, -10, 10, 0] }}
-                transition={{ repeat: Infinity, duration: 2 }}
-              >
-                <Flame className="w-6 h-6 text-orange-500" />
-              </motion.div>
-            </div>
-            <p className="text-2xl font-black text-foreground">{userData.streak}</p>
-            <p className="text-xs text-muted-foreground">Streak</p>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="bg-card rounded-2xl p-3 text-center border border-border"
-          >
-            <div className="flex justify-center mb-1">
-              <Trophy className="w-6 h-6 text-accent" />
-            </div>
-            <p className="text-2xl font-black text-foreground">{userData.missionsCompleted}</p>
-            <p className="text-xs text-muted-foreground">Misi</p>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="bg-card rounded-2xl p-3 text-center border border-border"
-          >
-            <div className="flex justify-center mb-1">
-              <Medal className="w-6 h-6 text-primary" />
-            </div>
-            <p className="text-lg font-black text-foreground">Rp {(userData.totalEarnings / 1000).toFixed(0)}k</p>
-            <p className="text-xs text-muted-foreground">Earning</p>
-          </motion.div>
-        </div>
-      </motion.div>
-      
-      {/* Achievements Section */}
-      <div className="px-4 mt-2">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-bold text-foreground">Achievements 🏅</h2>
-          <button className="text-primary text-sm font-semibold">Lihat Semua</button>
-        </div>
-        
-        <div className="grid grid-cols-3 gap-2">
-          {achievements.map((achievement, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.1 + index * 0.05 }}
-            >
-              <AchievementBadge {...achievement} />
-            </motion.div>
-          ))}
-        </div>
-      </div>
-      
-      {/* Menu Items */}
-      <div className="px-4 mt-6">
-        <div className="bg-card rounded-3xl border border-border overflow-hidden">
-          {menuItems.map((item, index) => (
-            <motion.button
-              key={index}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 + index * 0.05 }}
-              whileHover={{ backgroundColor: "rgba(139, 92, 246, 0.05)" }}
-              whileTap={{ scale: 0.98 }}
-              className="w-full flex items-center gap-4 p-4 border-b border-border last:border-0"
-            >
-              <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
-                <item.icon className="w-5 h-5 text-primary" />
+            {/* Level Progress */}
+            <div className="mb-4">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-sm font-bold text-foreground">Level {userData.level}</span>
+                <span className="text-xs text-muted-foreground">{userData.xp} / {userData.nextLevelXp} XP</span>
               </div>
-              <span className="flex-1 text-left font-medium text-foreground">{item.label}</span>
-              {item.badge && (
-                <span className="px-2 py-0.5 bg-destructive text-white text-xs font-bold rounded-full">
-                  {item.badge}
-                </span>
-              )}
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </motion.button>
-          ))}
+              <div className="h-2.5 bg-muted rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${levelProgress}%` }}
+                  transition={{ duration: 1 }}
+                  className="h-full bg-gradient-to-r from-primary to-primary/80 rounded-full"
+                />
+              </div>
+            </div>
+            
+            {/* Stats Row */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="text-center p-3 bg-gradient-to-br from-orange-500/20 to-orange-500/5 rounded-2xl">
+                <div className="flex items-center justify-center mb-1">
+                  <Flame className="w-5 h-5 text-orange-500" />
+                </div>
+                <p className="text-lg font-black text-foreground">{userData.streak}</p>
+                <p className="text-[10px] text-muted-foreground">Streak</p>
+              </div>
+              
+              <div className="text-center p-3 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl">
+                <div className="flex items-center justify-center mb-1">
+                  <Trophy className="w-5 h-5 text-primary" />
+                </div>
+                <p className="text-lg font-black text-foreground">{userData.missionsCompleted}</p>
+                <p className="text-[10px] text-muted-foreground">Misi</p>
+              </div>
+              
+              <div className="text-center p-3 bg-gradient-to-br from-accent/20 to-accent/5 rounded-2xl">
+                <div className="flex items-center justify-center mb-1">
+                  <Medal className="w-5 h-5 text-accent" />
+                </div>
+                <p className="text-lg font-black text-foreground">Rp {(userData.totalEarnings / 1000).toFixed(0)}k</p>
+                <p className="text-[10px] text-muted-foreground">Earning</p>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+        
+        {/* Achievements Section */}
+        <div className="px-5 mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-bold text-foreground">Achievements 🏅</h2>
+            <button className="text-sm text-primary font-semibold">Lihat Semua</button>
+          </div>
+          
+          <div className="grid grid-cols-3 gap-2">
+            {achievements.map((achievement, index) => (
+              <motion.div
+                key={achievement.name}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <AchievementBadge {...achievement} />
+              </motion.div>
+            ))}
+          </div>
+        </div>
+        
+        {/* Menu Items */}
+        <div className="px-5 mb-6">
+          <div className="bg-card rounded-3xl border border-border overflow-hidden">
+            {menuItems.map((item, index) => (
+              <motion.button
+                key={item.label}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.05 }}
+                className="w-full flex items-center gap-3 p-4 hover:bg-secondary transition-colors border-b border-border last:border-0"
+              >
+                <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
+                  <item.icon className="w-5 h-5 text-foreground" />
+                </div>
+                <span className="flex-1 text-left font-semibold text-foreground">{item.label}</span>
+                {item.badge && (
+                  <span className="w-5 h-5 rounded-full bg-destructive text-destructive-foreground text-xs font-bold flex items-center justify-center">
+                    {item.badge}
+                  </span>
+                )}
+                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+              </motion.button>
+            ))}
+          </div>
         </div>
         
         {/* Logout Button */}
-        <motion.button
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full mt-4 flex items-center justify-center gap-2 p-4 bg-destructive/10 rounded-2xl text-destructive font-bold"
-        >
-          <LogOut className="w-5 h-5" />
-          Keluar
-        </motion.button>
+        <div className="px-5">
+          <button 
+            onClick={onLogout}
+            className="w-full flex items-center justify-center gap-2 p-4 rounded-2xl bg-destructive/10 text-destructive font-bold"
+          >
+            <LogOut className="w-5 h-5" />
+            Keluar
+          </button>
+        </div>
       </div>
     </div>
   )
